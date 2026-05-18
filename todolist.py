@@ -4,12 +4,17 @@ import typer
 import json
 from datetime import datetime, date
 from typing import Annotated
+from rich.panel import Panel
+from rich.console import Console
 
 # File path
 FILE_PATH = "todolist.json"
 
 # Typer
 app = typer.Typer(no_args_is_help=True)
+
+# Rich console
+console = Console()
 
 
 class TaskFilter(str, Enum):
@@ -124,11 +129,11 @@ def format_due_date_indicator(due_date_str, completed):
     days = days_until_due(due_date_str)
 
     if days < 0:
-        return "\x1b[91m[OVERDUE]\x1b[0m"
+        return "[bold red][OVERDUE][/]"
     elif days == 0:
-        return "\x1b[93m[TODAY]\x1b[0m"
+        return "[bold yellow][TODAY][/]"
     elif days <= 3:
-        return "\x1b[92m[SOON]\x1b[0m"
+        return "[bold green][SOON][/]"
     else:
         return ""
 
@@ -287,15 +292,39 @@ def list(
             display_list = sort_by_due_date_desc(filtered_list)
         case TaskSort.none:
             display_list = filtered_list
-    print(f"{'-' * 50}")
     for task in display_list:
         indicator = format_due_date_indicator(task.get("due_date"), task["completed"])
         due_date_display = task.get("due_date") or "No due date"
-        print(
-            f"ID: {task['id']}\t{indicator}\n{task['title']}\n{task['notes']}\n"
-            f"Completed: {task['completed']}\nDue: {due_date_display}\n"
-            f"{'-' * 50}"
+
+        if task["completed"]:
+            completed_line = "[bold green]Completed: True[/]"
+        else:
+            completed_line = "[dim]Completed: False[/]"
+
+        content = (
+            f"ID: {task['id']}\t{indicator}\n"
+            f"[bold]{task['title']}[/bold]\n"
+            f"  {task['notes']}\n"
+            f"{completed_line}\n"
+            f"Due: {due_date_display}"
         )
+
+        if "[OVERDUE]" in indicator:
+            border_style = "bold red"
+        elif "[TODAY]" in indicator:
+            border_style = "bold yellow"
+        elif "[SOON]" in indicator:
+            border_style = "bold green"
+        else:
+            border_style = "dim" if task["completed"] else "default"
+
+        panel = Panel(
+            content,
+            border_style=border_style,
+            padding=(0, 1),
+            expand=False,
+        )
+        console.print(panel)
 
 
 # Edit tasks
