@@ -1,4 +1,5 @@
 # Imports
+from enum import Enum
 import typer
 import json
 from datetime import datetime, date
@@ -9,6 +10,20 @@ FILE_PATH = "todolist.json"
 
 # Typer
 app = typer.Typer(no_args_is_help=True)
+
+
+class TaskFilter(str, Enum):
+    none = "none"
+    overdue = "overdue"
+    today = "today"
+    upcoming = "upcoming"
+    no_due_date = "no_due_date"
+
+
+class TaskSort(str, Enum):
+    none = "none"
+    due_asc = "due_asc"
+    due_desc = "due_desc"
 
 
 # Load
@@ -217,13 +232,13 @@ def add(
 @app.command()
 def list(
     filter: Annotated[
-        int,
-        typer.Option(help="Filter: 1=None 2=Overdue 3=Today 4=Upcoming 5=No due date"),
-    ] = 1,
+        TaskFilter,
+        typer.Option(help="Filter tasks"),
+    ] = TaskFilter.none,
     sort: Annotated[
-        int,
-        typer.Option(help="Sort: 1=Due date asc 2=Due date desc 3=None"),
-    ] = 3,
+        TaskSort,
+        typer.Option(help="Sort tasks"),
+    ] = TaskSort.none,
     search: Annotated[
         str,
         typer.Option(help="Filter list by search term"),
@@ -250,30 +265,27 @@ def list(
             return
 
     match filter:
-        case 1:
+        case TaskFilter.none:
             filtered_list = task_list
-        case 2:
+        case TaskFilter.overdue:
             filtered_list = filter_overdue(task_list)
-        case 3:
+        case TaskFilter.today:
             filtered_list = filter_today(task_list)
-        case 4:
+        case TaskFilter.upcoming:
             filtered_list = filter_upcoming(task_list)
-        case 5:
+        case TaskFilter.no_due_date:
             filtered_list = filter_no_due_date(task_list)
-        case _:
-            print("\x1b[91mFilter must be a number 1-5.\x1b[0m")
-            return -1
 
     if not filtered_list:
         print("No tasks match the selected filter.")
         return
 
     match sort:
-        case 1:
+        case TaskSort.due_asc:
             display_list = sort_by_due_date_asc(filtered_list)
-        case 2:
+        case TaskSort.due_desc:
             display_list = sort_by_due_date_desc(filtered_list)
-        case _:
+        case TaskSort.none:
             display_list = filtered_list
     print(f"{'-' * 50}")
     for task in display_list:
