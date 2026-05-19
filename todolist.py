@@ -437,9 +437,13 @@ def delete(
         print("No tasks yet.")
         return
     if validate_task_id(task_list, task_id):
-        task_list.pop(task_id)
-        save_tasks(task_list)
-        print("\x1b[92mTask deleted.\x1b[0m")
+        if typer.confirm(
+            f'Are you sure you want to delete the task "{task_list[task_id]["title"]}"?',
+            abort=True,
+        ):
+            task_list.pop(task_id)
+            save_tasks(task_list)
+            print("\x1b[92mTask deleted.\x1b[0m")
 
 
 if __name__ == "__main__":
