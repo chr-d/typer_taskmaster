@@ -17,8 +17,8 @@ $ [OPTIONS] COMMAND [ARGS]...
 - `add`: Add task
 - `list`: List tasks
 - `edit`: Edit task
-- `mark-done`: Mark task done
-- `mark-undone`: Mark task undone
+- `done`: Mark task done
+- `undone`: Mark task undone
 - `delete`: Delete task
 
 ## `add`
@@ -53,9 +53,10 @@ $ list [OPTIONS]
 
 **Options**:
 
-- `--filter INTEGER`: Filter: 1=None 2=Overdue 3=Today 4=Upcoming 5=No due date [default: 1]
-- `--sort INTEGER`: Sort: 1=Due date asc 2=Due date desc 3=None [default: 3]
+- `--filter [none|overdue|today|upcoming|no_due_date]`: Filter tasks [default: none]
+- `--sort [none|due_asc|due_desc]`: Sort tasks [default: none]
 - `--search TEXT`: Filter list by search term
+- `--show-completed`: Include completed tasks
 - `--help`: Show this message and exit.
 
 ## `edit`
@@ -79,14 +80,14 @@ $ edit [OPTIONS] TASK_ID
 - `--due-date TEXT`: Due date in format YYYY-MM-DD
 - `--help`: Show this message and exit.
 
-## `mark-done`
+## `done`
 
 Mark task done
 
 **Usage**:
 
 ```console
-$ mark-done [OPTIONS] TASK_ID
+$ done [OPTIONS] TASK_ID
 ```
 
 **Arguments**:
@@ -97,14 +98,14 @@ $ mark-done [OPTIONS] TASK_ID
 
 - `--help`: Show this message and exit.
 
-## `mark-undone`
+## `undone`
 
 Mark task undone
 
 **Usage**:
 
 ```console
-$ mark-undone [OPTIONS] TASK_ID
+$ undone [OPTIONS] TASK_ID
 ```
 
 **Arguments**:

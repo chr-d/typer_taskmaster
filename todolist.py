@@ -248,11 +248,16 @@ def list(
         str,
         typer.Option(help="Filter list by search term"),
     ] = "",
+    show_completed: Annotated[
+        bool, typer.Option("--show-completed", help="Include completed tasks")
+    ] = False,
 ):
     """
     List tasks
     """
     task_list = load_tasks()
+    if not show_completed:
+        task_list = [task for task in task_list if not task["completed"]]
     if task_list == []:
         print("No tasks yet.")
 
