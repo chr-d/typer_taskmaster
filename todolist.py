@@ -381,7 +381,7 @@ def edit(
 
 # Mark task done
 @app.command()
-def mark_done(
+def done(
     task_id: Annotated[
         int,
         typer.Argument(help="ID of the task"),
@@ -402,7 +402,7 @@ def mark_done(
 
 # Mark task undone
 @app.command()
-def mark_undone(
+def undone(
     task_id: Annotated[
         int,
         typer.Argument(help="ID of the task"),
